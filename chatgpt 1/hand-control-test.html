@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Hand Control Test</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101820;color:#e4edf4;font:16px Segoe UI,Arial,sans-serif}
+main{max-width:920px;margin:35px auto;padding:0 20px}h1{margin:0 0 8px;font-size:30px}
+p{color:#afc1ce;line-height:1.5}.panel{border:1px solid #354753;border-radius:16px;overflow:hidden;background:#182630}
+.stage{height:340px;background:linear-gradient(145deg,#455e6b,#22313b);position:relative}
+svg{width:100%;height:100%}.badge{position:absolute;top:16px;left:16px;background:#102029;padding:9px 13px;border-radius:8px;color:#75e6b3;font-weight:600}
+.controls{padding:20px}button{border:1px solid #506777;background:#263a47;color:#e4edf4;border-radius:9px;padding:11px 15px;margin:4px;cursor:pointer;font:inherit;touch-action:none}
+button:hover,button.selected{background:#176b62;border-color:#69ddc4}button:focus-visible{outline:2px solid #75e6b3}
+#result{min-height:26px;color:#9ce5ce}small{color:#a8bcc9}
+</style>
+<main><h1>Hand Control test</h1><p>Interactive synthetic landmarks. This preview tests gesture classification without a webcam or OS input.</p>
+<section class="panel"><div class="stage"><div class="badge" id="badge">PAUSED | none</div>
+<svg viewBox="0 0 400 330" aria-label="Synthetic hand landmarks"><g id="drawing"></g></svg></div>
+<div class="controls"><b>Choose a gesture</b><p><small>Hold the open palm button for one second to toggle control. Select another gesture to simulate it.</small></p>
+<div id="buttons"></div><p id="result" aria-live="polite"></p></div></section></main>
+<script>
+const cases={"Index": {"gesture": "move", "points": [[0.5, 0.85], [0.3, 0.78], [0.25, 0.7], [0.2, 0.68], [0.15, 0.65], [0.35, 0.55], [0.35, 0.43], [0.35, 0.32], [0.35, 0.2], [0.45, 0.55], [0.45, 0.48], [0.45, 0.53], [0.45, 0.57], [0.55, 0.55], [0.55, 0.48], [0.55, 0.53], [0.55, 0.57], [0.65, 0.55], [0.65, 0.48], [0.65, 0.53], [0.65, 0.57]]}, "Scroll": {"gesture": "scroll", "points": [[0.5, 0.85], [0.3, 0.78], [0.25, 0.7], [0.2, 0.68], [0.15, 0.65], [0.35, 0.55], [0.35, 0.43], [0.35, 0.32], [0.35, 0.2], [0.45, 0.55], [0.45, 0.43], [0.45, 0.32], [0.45, 0.2], [0.55, 0.55], [0.55, 0.48], [0.55, 0.53], [0.55, 0.57], [0.65, 0.55], [0.65, 0.48], [0.65, 0.53], [0.65, 0.57]]}, "Open palm": {"gesture": "open palm", "points": [[0.5, 0.85], [0.3, 0.78], [0.25, 0.7], [0.2, 0.68], [0.15, 0.65], [0.35, 0.55], [0.35, 0.43], [0.35, 0.32], [0.35, 0.2], [0.45, 0.55], [0.45, 0.43], [0.45, 0.32], [0.45, 0.2], [0.55, 0.55], [0.55, 0.43], [0.55, 0.32], [0.55, 0.2], [0.65, 0.55], [0.65, 0.43], [0.65, 0.32], [0.65, 0.2]]}, "Rest": {"gesture": "none", "points": [[0.5, 0.85], [0.3, 0.78], [0.25, 0.7], [0.2, 0.68], [0.15, 0.65], [0.35, 0.55], [0.35, 0.48], [0.35, 0.53], [0.35, 0.57], [0.45, 0.55], [0.45, 0.48], [0.45, 0.53], [0.45, 0.57], [0.55, 0.55], [0.55, 0.48], [0.55, 0.53], [0.55, 0.57], [0.65, 0.55], [0.65, 0.48], [0.65, 0.53], [0.65, 0.57]]}, "Left pinch": {"gesture": "left pinch", "points": [[0.5, 0.85], [0.3, 0.78], [0.25, 0.7], [0.2, 0.68], [0.35, 0.57], [0.35, 0.55], [0.35, 0.48], [0.35, 0.53], [0.35, 0.57], [0.45, 0.55], [0.45, 0.48], [0.45, 0.53], [0.45, 0.57], [0.55, 0.55], [0.55, 0.48], [0.55, 0.53], [0.55, 0.57], [0.65, 0.55], [0.65, 0.48], [0.65, 0.53], [0.65, 0.57]]}, "Right pinch": {"gesture": "right pinch", "points": [[0.5, 0.85], [0.3, 0.78], [0.25, 0.7], [0.2, 0.68], [0.45, 0.57], [0.35, 0.55], [0.35, 0.48], [0.35, 0.53], [0.35, 0.57], [0.45, 0.55], [0.45, 0.48], [0.45, 0.53], [0.45, 0.57], [0.55, 0.55], [0.55, 0.48], [0.55, 0.53], [0.55, 0.57], [0.65, 0.55], [0.65, 0.48], [0.65, 0.53], [0.65, 0.57]]}, "Volume up": {"gesture": "volume up", "points": [[0.5, 0.85], [0.3, 0.78], [0.25, 0.7], [0.2, 0.68], [0.25, 0.48], [0.35, 0.55], [0.35, 0.48], [0.35, 0.53], [0.35, 0.57], [0.45, 0.55], [0.45, 0.48], [0.45, 0.53], [0.45, 0.57], [0.55, 0.55], [0.55, 0.48], [0.55, 0.53], [0.55, 0.57], [0.65, 0.55], [0.65, 0.48], [0.65, 0.53], [0.65, 0.57]]}, "Volume down": {"gesture": "volume down", "points": [[0.5, 0.85], [0.3, 0.78], [0.25, 0.7], [0.2, 0.68], [0.25, 0.95], [0.35, 0.55], [0.35, 0.48], [0.35, 0.53], [0.35, 0.57], [0.45, 0.55], [0.45, 0.48], [0.45, 0.53], [0.45, 0.57], [0.55, 0.55], [0.55, 0.48], [0.55, 0.53], [0.55, 0.57], [0.65, 0.55], [0.65, 0.48], [0.65, 0.53], [0.65, 0.57]]}};
+const drawing=document.getElementById('drawing'), badge=document.getElementById('badge');
+const result=document.getElementById('result'), buttons=document.getElementById('buttons');
+let paused=true, selected='Rest', timer=null, held=false;
+const chains=[[0,1,2,3,4],[0,5,6,7,8],[5,9,10,11,12],[9,13,14,15,16],[13,17,18,19,20],[0,17]];
+function render(){
+ const item=cases[selected];
+ drawing.innerHTML='';
+ const ns='http://www.w3.org/2000/svg';
+ const xy=item.points.map(([x,y])=>[30+x*340,20+y*320]);
+ for(const chain of chains){
+  const line=document.createElementNS(ns,'polyline');
+  line.setAttribute('points',chain.map(i=>xy[i].join(',')).join(' '));
+  line.setAttribute('fill','none');line.setAttribute('stroke','#81dfca');line.setAttribute('stroke-width','5');
+  line.setAttribute('stroke-linecap','round');line.setAttribute('stroke-linejoin','round');drawing.append(line);
+ }
+ for(const [x,y] of xy){
+  const dot=document.createElementNS(ns,'circle');dot.setAttribute('cx',x);dot.setAttribute('cy',y);
+  dot.setAttribute('r','5');dot.setAttribute('fill','#e0fff3');drawing.append(dot);
+ }
+ badge.textContent=(paused?'PAUSED':'ACTIVE')+' | '+item.gesture;
+ result.textContent='Classifier result: '+item.gesture+(paused?' · Control paused':' · Simulation active');
+ for(const b of buttons.children)b.classList.toggle('selected',b.textContent===selected);
+}
+function stop(){clearTimeout(timer);timer=null;held=false}
+function start(){
+ stop();selected='Open palm';held=true;render();
+ timer=setTimeout(()=>{if(held){paused=!paused;render();}},1000);
+}
+for(const name of Object.keys(cases)){
+ const b=document.createElement('button');b.textContent=name;
+ if(name==='Open palm'){
+  b.addEventListener('pointerdown',e=>{b.setPointerCapture(e.pointerId);start()});
+  b.addEventListener('pointerup',stop);b.addEventListener('pointercancel',stop);
+  b.addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')&&!e.repeat){e.preventDefault();start()}});
+  b.addEventListener('keyup',stop);b.addEventListener('blur',stop);
+ }else b.addEventListener('click',()=>{stop();selected=name;render()});
+ buttons.append(b);
+}
+render();
+</script></html>
